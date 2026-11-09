@@ -58,6 +58,8 @@
         "delivery_timeout_ms": 45000,
         "sidewalk_gate_always_open": false,
         "sidewalk_gate_pair_distance_m": 1,
+        "sidewalk_gate_low_conf_radius_m": 5,
+        "sidewalk_gate_low_conf_timeout_ms": 3000,
         "edge_trail_enabled": true,
         "edge_trail_sample_dist_m": 0.1,
         "edge_trail_max_samples": 20,
@@ -101,7 +103,7 @@
     "imu": {
         "enable_imu": true,
         "compass_type": "witmotion_hwt905",
-        "compass_offset_deg": 32.2,
+        "compass_offset_deg": 27.46,
         "car_compass_offset": 0,
         "use_pixhawk_heading": false,
         "auto_calibrate": false,

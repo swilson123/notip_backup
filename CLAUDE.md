@@ -186,6 +186,11 @@ Key hardware:
 ```
 nav_tuning.rs_block_timeout_ms       10000   ms before blocked-path fallback delivery triggers
 nav_tuning.sidewalk_gate_pair_distance_m  1.0  two waypoints within this distance (m) of each other toggle the gate (deliberate close pair) — the ONLY gate trigger (route-turn trigger removed 2026-07-22)
+nav_tuning.sidewalk_gate_low_conf_radius_m    5     return trip: within this distance (m) of the gate waypoint ahead...
+nav_tuning.sidewalk_gate_low_conf_timeout_ms  3000  ...if sidewalk confidence stays < 0.05 this long, the gate closes and GPS nav
+                                          takes over (the sidewalk ends at the gate, so edges vanish and speed=conf*100 parks
+                                          Noah short of the waypoint). Added 2026-11-09. Reaching the gate waypoint itself
+                                          (FTYBR 2 m radius) also closes the gate on the return.
 realsense_vision.heading_correction_gain  0.3  blend weight for path-curve heading correction
 realsense_vision.correction_direction    -1   camera mount sign (flip if corrections go wrong way)
 realsense_vision.correction_gain_deg_per_meter  8
