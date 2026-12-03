@@ -79,6 +79,19 @@
         "mandatory"
       ],
       "content": "Never write `var _pd = white_rabbit.realsense.path_detection;` (or similar) purely to shorten access \u2014 reference white_rabbit.x.y.z directly at every use site, even repeated. A local var is fine ONLY when it holds a genuinely computed value (confidence-gated result, fallback-defaulted config, accumulated bias), never a pure rename of something already on white_rabbit. Why: Scott moves code between functions/files constantly \u2014 an alias only exists in the function that declared it, so pasted code silently breaks, while white_rabbit.x.y.z works unchanged wherever it lands. Caught 2026-07-01 in lib/yellow_brick_road/carrot.js (var _pd = white_rabbit.realsense.path_detection;), removed in favor of the direct path. See feedback_no_local_aliasing.md and CLAUDE.md Standing rules."
+    },
+    "heading_only_get_heading": {
+      "priority": 1,
+      "decay": false,
+      "ts": "2026-11-27T00:00:00.000Z",
+      "tags": [
+        "heading",
+        "compass",
+        "pixhawk",
+        "mandatory",
+        "navigation"
+      ],
+      "content": "The compass is NEVER the Pixhawk compass (VFR_HUD.heading, ATTITUDE.yaw, GLOBAL_POSITION_INT.hdg). Every heading read goes through white_rabbit.get_heading(white_rabbit) \u2014 the car-synced IMU heading the LCD shows. Why: the Pixhawk compass sits in Noah's own magnetic field and reads ~90\u00b0 off (logs 2026-11-27: Pixhawk 192\u00b0 vs IMU 284\u00b0). avoid_object.js used VFR_HUD.heading and overwrote robot_data.yaw_to_waypoint, so during LiDAR avoidance Noah steered ~90\u00b0 off the waypoint while the LCD heading was correct. Fixed 2026-11-27 in avoid_object, compass_calibration.set_heading, preform_turn, voice spin, dance moves, LCD; get_heading reduced to the IMU path only. How to apply: never add a Pixhawk heading read, even as a fallback or for relative turn tracking."
     }
   },
   "project": {
@@ -159,6 +172,47 @@
         "technical"
       ],
       "content": "Mission logger/2026-11-09/4. (1) The return trip stalled at the end of the sidewalk because FTYBR closed the gate only within 2.0 m of sidewalk_start_lat/lng (the first FTYBR tick outbound). Noah parked 2.1 m away: the edges vanished, confidence went to 0, and since speed = confidence*100 he stopped. Fix: FTYBR's return waypoint-reached branch now closes the gate when it reaches a gate waypoint, via white_rabbit.is_sidewalk_gate_waypoint (moved out of run_mission into its own module). The sidewalk_start check stays as a backstop. (2) arduino_message_handler called follow_the_light() on stowed=1 after delivery, mid-return. Its dock_state=null branch re-recorded dock.undock_latitude/longitude at that spot, so the return treated it as the dock: Noah turned back from wp1 and started the light search there. Fix: that call is skipped while robot_data.mission_mode. Neither fix has been field-validated yet. (3) Also added a fallback: on the return, if Noah is within nav_tuning.sidewalk_gate_low_conf_radius_m (5) of the gate waypoint ahead and path_detection.confidence stays below 0.05 for sidewalk_gate_low_conf_timeout_ms (3000), FTYBR closes the gate and GPS nav takes over. Timer: mission.sidewalk_gate_low_conf_since. Also wired nav_tuning.sidewalk_gate_pair_distance_m into notip.js; it was never read before and silently fell back to 1.0."
+    },
+    "pi_clock_unreliable_in_field": {
+      "priority": 2,
+      "decay": false,
+      "ts": "2026-11-27T00:00:00.000Z",
+      "tags": [
+        "logs",
+        "clock",
+        "time",
+        "debugging",
+        "field"
+      ],
+      "content": "In the field the Pi 5 has no network and no RTC battery, so after each power cycle its clock restarts from an old saved time (2026-11-27: ~55-61 min behind real). Consecutive boots therefore produce OVERLAPPING log timestamps that look like two Noah processes running at once \u2014 they were not (systemd runs only one). Before concluding two instances overlapped, check pixhawk/SYSTEM_TIME: time_boot_ms (Pixhawk uptime ~49 s at a fresh power-up) and time_unix_usec (GPS time, [low, high] uint32 pair) give the real timeline. How to apply: align runs by GPS time, not the Pi clock."
+    },
+    "rtk_offset_from_car_corrections_2026_11_27": {
+      "priority": 2,
+      "decay": "2027-03-01",
+      "ts": "2026-11-27T00:00:00.000Z",
+      "tags": [
+        "gps",
+        "rtk",
+        "car",
+        "base",
+        "corrections",
+        "field"
+      ],
+      "content": "2026-11-27 Meadow Trail field test: Noah 'drove 90\u00b0 off' because his RTK position was ~44 m NORTH of truth, not because of the compass. With Noah parked in the car (GPS speed ~0.1 m/s) his position walked from ~10 m to 44 m north over ~4 min as corrections from the CAR (ntrip source 'car' = the car's NTRIP feed, confirmed by Scott \u2014 NOT the Here 4 base; Noah's own ntrip disabled) converged, then reported RTK FIXED (fix_type 6) at the wrong spot. Scott's Google Maps undock point: 39.29784078, -84.27769318; Noah's: 39.298237, -84.277605. Same car-NTRIP source worked on earlier days at the home site (39.3376,-84.2876), so suspect something location-dependent in the car's NTRIP setup (mountpoint type / GGA position sent to a VRS caster / reference-station coordinates). The uncorrected 3D fix before corrections was within ~8.5 m of truth. Lesson: 'RTK fix' does not mean 'correct' \u2014 a wrong base reference shifts the whole solution. Check the car's correction source before trusting a new location."
+    },
+    "delivery_compass_restore_waits_for_stow": {
+      "priority": 2,
+      "decay": false,
+      "ts": "2026-12-03T00:00:00.000Z",
+      "tags": [
+        "compass",
+        "delivery",
+        "arm",
+        "hwt905",
+        "interference",
+        "run_mission"
+      ],
+      "content": "The arm actuator sits on top of the HWT905, so the delivery mechanism drags the compass from belt-extend until the arm is back up, not just until the package drops. The old post-delivery restore fired on the tick package_dropped went to 1 (hook release), with the mechanism still moving and Noah already driving, so the drag got baked into the offset. Verified in logger/2026-12-02: run 3 drag was +138 deg with the gyro at 0.0 deg, rpm 0 and the BNO055 steady (pure magnetic). After the restore the HWT905 ended ~43 deg off the BNO055 and ~44 deg off the GPS course (true ~104, read ~148) for the whole return; run 2 was 43-52 deg off. The HWT905-vs-BNO055 spread shows the last shift lands as the belt finishes retracting (Arduino auto_delivery 1->0, belt retract->close), settles within ~4 s, and the later stow_arm phase (~30 s to stowed=1) changes nothing. The arm servo going up (us 544->2400, ~5 s after the drop) is NOT the end of it. Fix 2026-12-03, after Scott said 50 s waiting for stowed=1 was too long: run_mission holds the motors at 0 after package_delivered until mission.auto_delivery clears, waits nav_tuning.delivery_compass_settle_ms (5000), then calls set_heading(delivery_heading) and starts home. Cap: delivery_arm_wait_ms (30000). Expected hold from the logs is ~14-23 s; replayed on runs 2/3 it leaves <2 deg of residual. Field-verify: the 'delivery compass restore: arm up after Nms' log line, and the HWT905-vs-BNO055 spread in the imu 'compass watch' lines should stay small on the return."
     }
   },
   "changes": {
