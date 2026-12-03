@@ -59,8 +59,8 @@ String arm_state = "stopped";
 String telescope_state = "stopped";
 String belt_state = "stopped";
 bool hook_switch_state = false;
-bool belt_extend_switch_state = false;
-bool belt_retract_switch_state = false;
+bool belt_extend_switch_state = true;
+bool belt_retract_switch_state = true;
 
 //Timeouts (failsafe only — position control is primary for telescope)......................
 int arm_extend_timeout = 5000;
@@ -392,10 +392,10 @@ void heartbeat() {
       actuator.setCurrentPosition(actuator.currentPosition());
       digitalWrite(belt_enable_pin, LOW);
       open_belt();
-      belt_extend_switch_state = true;
+      belt_extend_switch_state = false;
     }
   } else {
-    belt_extend_switch_state = false;
+    belt_extend_switch_state = true;
   }
 
   //Belt Retract Limit Switch................
@@ -404,10 +404,10 @@ void heartbeat() {
       actuator.setCurrentPosition(actuator.currentPosition());
       digitalWrite(belt_enable_pin, LOW);
       close_belt();
-      belt_retract_switch_state = true;
+      belt_retract_switch_state = false;
     }
   } else {
-    belt_retract_switch_state = false;
+    belt_retract_switch_state = true;
   }
 
   //Stow Sequence: once belt+telescope are both home, retract arm to 0.
