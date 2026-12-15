@@ -105,7 +105,7 @@
     "imu": {
         "enable_imu": true,
         "compass_type": "witmotion_hwt905",
-        "compass_offset_deg": 7.09,
+        "compass_offset_deg": 48.69,
         "car_compass_offset": 0,
         "use_pixhawk_heading": false,
         "auto_calibrate": false,
@@ -133,7 +133,29 @@
             ],
             "poll_interval_ms": 50,
             "jump_threshold_deg": 5,
-            "disagree_threshold_deg": 15
+            "disagree_threshold_deg": 15,
+            "mode": "imu"
+        },
+        "relative_heading": {
+            "enabled": true,
+            "use_for_navigation": false,
+            "use_hwt905_gyro": true,
+            "hwt905_bias_learning": true,
+            "stale_ms": 500,
+            "disagree_deg": 10,
+            "discontinuity_deg": 5,
+            "init_wait_ms": 3000,
+            "undock_anchor_max_age_ms": 120000,
+            "stationary_rate_dps": 2,
+            "weights": {
+                "hwt905": 0.5,
+                "bno055": 1
+            },
+            "signs": {
+                "hwt905": 1,
+                "bno055_0x28": 1,
+                "bno055_0x29": 1
+            }
         }
     },
     "memory": {
