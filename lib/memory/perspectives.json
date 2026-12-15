@@ -1,6 +1,50 @@
 {
   "history": [
     {
+      "session_id": "1796680270643",
+      "generated_at": "2026-12-07T21:51:10.643Z",
+      "situation": "path_blocked",
+      "context_snapshot": {
+        "situation": "path_blocked",
+        "lat": 0,
+        "lng": 0,
+        "heading_deg": 254.25013671875,
+        "yaw_to_waypoint_deg": null,
+        "mission_seq": 1,
+        "mission_count": 0,
+        "package_delivered": true,
+        "vision_confidence": 0.245,
+        "vision_offset_m": 0,
+        "vision_enabled": true,
+        "avoidance_active": false,
+        "blocked_ms": null,
+        "speed_cmd": 0,
+        "learning_speed_mul": 0.7199999999999985,
+        "heart_intent": "standby"
+      },
+      "source": "local",
+      "perspectives": [
+        {
+          "tried": false,
+          "tried_at": null,
+          "outcome": null,
+          "outcome_at": null,
+          "outcome_notes": null,
+          "id": "p_1796680270645_3973",
+          "description": "Extend the blocked-path timeout — give the obstacle more time to clear",
+          "parameters": {
+            "nav_tuning.rs_block_timeout_ms": 15000
+          },
+          "priority": 0.8,
+          "priority_reason": "Obstacle may be transient (pedestrian, traffic, animal) — waiting costs less than a fallback delivery",
+          "historical_trials": 0,
+          "historical_success_rate": null,
+          "priority_blended": 0.8
+        }
+      ],
+      "parameter_edits_applied": []
+    },
+    {
       "session_id": "1785196250214",
       "generated_at": "2026-07-27T23:50:50.214Z",
       "situation": "path_blocked",
@@ -2741,26 +2785,26 @@
     }
   ],
   "latest": {
-    "session_id": "1785196250214",
-    "generated_at": "2026-07-27T23:50:50.214Z",
+    "session_id": "1796680270643",
+    "generated_at": "2026-12-07T21:51:10.643Z",
     "situation": "path_blocked",
     "context_snapshot": {
       "situation": "path_blocked",
       "lat": 0,
       "lng": 0,
-      "heading_deg": 329.7193359375,
+      "heading_deg": 254.25013671875,
       "yaw_to_waypoint_deg": null,
       "mission_seq": 1,
-      "mission_count": 4,
+      "mission_count": 0,
       "package_delivered": true,
-      "vision_confidence": 0,
+      "vision_confidence": 0.245,
       "vision_offset_m": 0,
       "vision_enabled": true,
       "avoidance_active": false,
       "blocked_ms": null,
       "speed_cmd": 0,
-      "learning_speed_mul": 0.7,
-      "heart_intent": "docking"
+      "learning_speed_mul": 0.7199999999999985,
+      "heart_intent": "standby"
     },
     "source": "local",
     "perspectives": [
@@ -2770,7 +2814,7 @@
         "outcome": null,
         "outcome_at": null,
         "outcome_notes": null,
-        "id": "p_1785196250219_9618",
+        "id": "p_1796680270645_3973",
         "description": "Extend the blocked-path timeout — give the obstacle more time to clear",
         "parameters": {
           "nav_tuning.rs_block_timeout_ms": 15000
