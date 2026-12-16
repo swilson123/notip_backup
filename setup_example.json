@@ -78,6 +78,7 @@
         "arrival_radius_delivery_m": 0.1,
         "arrival_radius_waypoint_m": 0.3556,
         "overshoot_capture_m": 1,
+        "passed_waypoint_capture_m": 3,
         "dock_center_angle_deg": 5,
         "gps_forward_offset_m": 0.3556,
         "steering_trim_deg": 7,
