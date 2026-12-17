@@ -276,6 +276,20 @@
         "noah_knows.pdf"
       ]
     },
+    "bno055_boot_sync_settle_gate": {
+      "priority": 1,
+      "decay": false,
+      "ts": "2026-12-17T00:00:00.000Z",
+      "tags": [
+        "compass",
+        "bno055",
+        "hwt905",
+        "boot",
+        "sync",
+        "pending_field_test"
+      ],
+      "content": "2026-12-17, Scott: on boot all 3 compasses should be synced with the WitMotion HWT905 as master; he saw different readings. CAUSE (logger/2026-12-17/3 and /8 imu logs): sync_to_hwt905 fired on the BNO055's FIRST reading after the reset, when NDOF still reports a placeholder raw 0.0/359.9; 1-8 s later (often right after a 'mag calibration 3->0->3' blip) the chip finds north and the witnesses land 36-88 deg off (boot 8: 0x28 +88, 0x29 -36 then drifting ~1 deg/s for ~8 s). One boot held ~288 for 3 s then moved to ~301, so a 3 s window is too short. FIX: connect_to_bno055.js sync_to_hwt905 now waits until the offset it would take (HWT905 heading - raw) holds within imu.bno055.sync_settle_deg (1) of an anchor for sync_settle_ms (5000); the anchor resets when it moves. Offset, not raw, so a turning Noah still settles. sensor.settle {offset_deg, since} lives on each white_rabbit.bno055.sensors entry, cleared in start_sensor. Keys in notip.js + both setup files. Replay-tested the real read_sensor with a mock (placeholder -> jump -> drift -> flat): synced at flat+5 s, heading = HWT905. Not yet run on Noah. A witness that never settles (0x28 in session 3 kept flipping +-170) never syncs and gets no vote, by design. Verify: 'synced to HWT905' line should come several seconds after 'connected', with no compass JUMP after it."
+    },
     "get_heading_three_compass_vote": {
       "priority": 1,
       "decay": false,

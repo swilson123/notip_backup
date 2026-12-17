@@ -134,7 +134,9 @@
             ],
             "poll_interval_ms": 50,
             "jump_threshold_deg": 5,
-            "disagree_threshold_deg": 15
+            "disagree_threshold_deg": 15,
+            "sync_settle_deg": 1,
+            "sync_settle_ms": 5000
         }
     },
     "memory": {
