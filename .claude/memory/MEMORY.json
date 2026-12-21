@@ -303,6 +303,20 @@
         "compass_watch"
       ],
       "content": "2026-12-16, Scott asked get_heading to monitor all 3 compasses and remove the outlier. compass_watch.vote(white_rabbit) is the one vote, shared by the compass_watch log and get_heading: circular median of the fresh (<=500 ms), connected, synced compasses; the outlier is the ONE compass > bno055.disagree_threshold_deg (15) from the median while the other two agree (2 compasses, or 3 with no majority = no outlier). get_heading returns the HWT905 heading unless it is the outlier, then the circular mean of the two BNO055s. A BNO055 outlier changes nothing (the HWT905 was steering anyway). Transitions log 'get_heading: HWT905 OUTVOTED' / 'back in the majority' to logs/imu (state: compass_watch_data.hwt905_outvoted). Before the undock sync the BNO055s are unsynced, so the HWT905 steers alone. Caveat: BNO055s run NDOF (magnetic); bench 2026-11-03 undock-sync test kept them within 2-4.5 deg of the HWT905 (max 9), but 2026-12-15 found a 200-300 uT field turning with Noah. Field-verify: grep OUTVOTED in logs/imu, especially around delivery (arm drags the HWT905 +138 deg). Unit-checked with a mock white_rabbit; not yet run on Noah."
+    },
+    "atlas_dispatch_tunnel_lossy_link": {
+      "priority": 1,
+      "decay": false,
+      "ts": "2026-12-21T00:00:00.000Z",
+      "tags": [
+        "atlas",
+        "dispatch",
+        "tunnel",
+        "receive_dispatch_json",
+        "msn_rdy",
+        "mission_download"
+      ],
+      "content": "2026-12-21, 'Noah keeps failing to download the mission from Atlas'. Diagnosis from logger/2026-12-21: the car's waypoint upload to the Pixhawk SUCCEEDS every arm (MISSION_CURRENT MAVLink2 extension 'total' climbs 0->3 within ~3 s - a cheap way to see the car's upload from Noah's logs). What fails is the dispatch JSON TUNNEL handshake through the Pixhawk/car link, lossy in BOTH directions: session 8 never completed a transfer; session 7 completed 8 transfers + ACKed good, but the car kept resending (duplicate ACKs) and bumping transfer ids (170-174, 201-203) = it never heard our ACKs. ~30 s later the car sends MSN_RDY 0 and clears the mission (total->0). ACK byte packing verified fine (ids >=128 intact). Noah-side hardening in receive_dispatch_json.js: chunks pool by CONTENT key 'length:crc' (not transfer id) and the pool survives completion, so a retry under a new id fills gaps / re-completes on its first chunk; done_key still 'id:length:crc'; a bad CRC/JSON clears the pool; the good ACK is sent 3x, 300 ms apart. Each chunk, MSN_RDY and ATLAS are now logged to pixhawk_message_handler (before: console only, journal keeps only the current boot). Still open: car-side retry/ACK-wait policy (notip_car send_dispatch_json_to_noah.js, not on the Pi) and the link itself (RADIO_STATUS never logged)."
     }
   },
   "state": {
