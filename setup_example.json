@@ -57,7 +57,7 @@
         "avoidance_timeout_ms": 30000,
         "delivery_timeout_ms": 45000,
         "delivery_arm_wait_ms": 30000,
-        "delivery_compass_settle_ms": 5000,
+        "delivery_compass_settle_ms": 0,
         "sidewalk_gate_always_open": false,
         "sidewalk_gate_pair_distance_m": 1,
         "sidewalk_gate_low_conf_radius_m": 5,
@@ -107,7 +107,7 @@
     "imu": {
         "enable_imu": true,
         "compass_type": "witmotion_hwt905",
-        "compass_offset_deg": -136.65,
+        "compass_offset_deg": 55.19,
         "car_compass_offset": 0,
         "use_pixhawk_heading": false,
         "auto_calibrate": false,
