@@ -92,6 +92,17 @@
         "navigation"
       ],
       "content": "The compass is NEVER the Pixhawk compass (VFR_HUD.heading, ATTITUDE.yaw, GLOBAL_POSITION_INT.hdg). Every heading read goes through white_rabbit.get_heading(white_rabbit) \u2014 the car-synced IMU heading the LCD shows. Why: the Pixhawk compass sits in Noah's own magnetic field and reads ~90\u00b0 off (logs 2026-11-27: Pixhawk 192\u00b0 vs IMU 284\u00b0). avoid_object.js used VFR_HUD.heading and overwrote robot_data.yaw_to_waypoint, so during LiDAR avoidance Noah steered ~90\u00b0 off the waypoint while the LCD heading was correct. Fixed 2026-11-27 in avoid_object, compass_calibration.set_heading, preform_turn, voice spin, dance moves, LCD; get_heading reduced to the IMU path only. How to apply: never add a Pixhawk heading read, even as a fallback or for relative turn tracking."
+    },
+    "compass_pair_sync_at_10_deg": {
+      "priority": 1,
+      "decay": false,
+      "ts": "2026-12-22T18:20:00.000Z",
+      "tags": [
+        "compass",
+        "bno055",
+        "mandatory"
+      ],
+      "content": "Scott 2026-12-22: when the two BNO055 compasses drift 10 degrees apart, BOTH are set to the average of the two. Implemented as sync_pair in lib/imu/compass_watch.js (imu.bno055.pair_sync_deg, both setup files); runtime only, skipped unless both were read in the same poll; logs 'compass PAIR SYNC'. It keeps them together, it does not make the average correct: GPS calibration does that."
     }
   },
   "project": {
@@ -344,6 +355,20 @@
         "voice"
       ],
       "content": "2026-12-22 (logger/2026-12-22/4): Scott saw A (0x28) and B (0x29) differ after undock, no spoken confirmation. NO calibration ran: GPS was 3D only (undock then needed RTK fixed over 1 m; removed the same day, see compass_calibration) and the skip was silent. Both synced at 33.1 parked, then diverged to ~50 deg within 25 s of first driving while both NDOF mag cal read 0, then stayed ~50 apart. FIXED: apply_segment now re-anchors every synced BNO055 on any agreed calibration, even when the leader's own offset moves <0.5 deg (it used to return early); down_the_rabbit_hole says 'Compass not calibrated. I will calibrate when the mission starts.' when undock could not calibrate. Sandbox-tested, not yet field-tested. PROPOSED, awaiting Scott: BNO055 gyro+accel mode (OPR_MODE 0x08) so the chips stop hunting for north; setup.json still has bno055.mode='imu' but nothing reads it since the 2026-12-16 rollback (b893f44)."
+    },
+    "bno055_bus_dropouts_emi": {
+      "priority": 1,
+      "decay": false,
+      "ts": "2026-12-22T18:13:00.000Z",
+      "tags": [
+        "bno055",
+        "i2c",
+        "emi",
+        "usb",
+        "hardware",
+        "thermal"
+      ],
+      "content": "2026-12-22 13:07:26 (logger/2026-12-22/5): both BNO055s got Remote I/O errors in the same second the kernel logged 'usb 1-1-port2/port4: disabled by hub (EMI?)' and the Arduino UNO R4 and EMEET dropped and re-enumerated: a shared electrical glitch, NOT a compass fault. Only EMI event of that boot; 13:05:10 (0x29 alone) and 13:07:44 (both) had no USB event found. BNO055 dropouts go back to 2026-12-15 on both chips. No Pi under-voltage flagged (throttled 0xe0008 = soft temp limit), CPU 84-86 C and throttling, sidewalk_vision ~217% CPU. DRIVER FIX in connect_to_bno055.js: failed reads retried 1 s; chip still in NDOF keeps its heading with no reset; heading steps the gyro did not feel are absorbed into offset_deg (a reconnect had thrown heading 91 deg at rpm 44). Simulation-tested only. Cause of the glitch still open: check shared ground, USB hub and I2C wiring near motor/servo power."
     }
   },
   "state": {

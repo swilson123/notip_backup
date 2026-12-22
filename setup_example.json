@@ -107,7 +107,7 @@
     "imu": {
         "enable_imu": true,
         "compass_type": "witmotion_hwt905",
-        "compass_offset_deg": -56.36,
+        "compass_offset_deg": -66.03,
         "car_compass_offset": 0,
         "use_pixhawk_heading": false,
         "auto_calibrate": false,
@@ -148,7 +148,8 @@
                     "roll_deg": 7.43,
                     "pitch_deg": -1.68
                 }
-            }
+            },
+            "pair_sync_deg": 10
         }
     },
     "memory": {
