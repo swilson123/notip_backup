@@ -138,7 +138,17 @@
             "disagree_threshold_deg": 15,
             "sync_settle_deg": 1,
             "sync_settle_ms": 5000,
-            "outlier_correct_ms": 2000
+            "outlier_correct_ms": 2000,
+            "level_trim": {
+                "0x28": {
+                    "roll_deg": -3.01,
+                    "pitch_deg": -0.62
+                },
+                "0x29": {
+                    "roll_deg": 7.43,
+                    "pitch_deg": -1.68
+                }
+            }
         }
     },
     "memory": {
