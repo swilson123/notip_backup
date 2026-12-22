@@ -369,6 +369,17 @@
         "thermal"
       ],
       "content": "2026-12-22 13:07:26 (logger/2026-12-22/5): both BNO055s got Remote I/O errors in the same second the kernel logged 'usb 1-1-port2/port4: disabled by hub (EMI?)' and the Arduino UNO R4 and EMEET dropped and re-enumerated: a shared electrical glitch, NOT a compass fault. Only EMI event of that boot; 13:05:10 (0x29 alone) and 13:07:44 (both) had no USB event found. BNO055 dropouts go back to 2026-12-15 on both chips. No Pi under-voltage flagged (throttled 0xe0008 = soft temp limit), CPU 84-86 C and throttling, sidewalk_vision ~217% CPU. DRIVER FIX in connect_to_bno055.js: failed reads retried 1 s; chip still in NDOF keeps its heading with no reset; heading steps the gyro did not feel are absorbed into offset_deg (a reconnect had thrown heading 91 deg at rpm 44). Simulation-tested only. Cause of the glitch still open: check shared ground, USB hub and I2C wiring near motor/servo power."
+    },
+    "no_undock_mission_start_crash": {
+      "priority": 2,
+      "decay": false,
+      "ts": "2026-12-22",
+      "tags": [
+        "mission",
+        "calibration",
+        "bug"
+      ],
+      "content": "A mission started without undocking never moved (logger/2026-12-22/12, 14:04:53 and 14:06:09): the calibration drive in run_mission.js wrote mission.nav_control.last_two_wheel_steering_deg before nav_control was created further down, so every 250 ms tick threw before commanding the wheels. server.js catches uncaughtException, so nothing showed in the logs. Only the first mission after a server restart was affected. Fix: nav_accuracy/nav_control are created before the calibration drive."
     }
   },
   "state": {
