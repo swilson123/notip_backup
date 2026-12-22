@@ -107,7 +107,7 @@
     "imu": {
         "enable_imu": true,
         "compass_type": "witmotion_hwt905",
-        "compass_offset_deg": 39.08,
+        "compass_offset_deg": -56.36,
         "car_compass_offset": 0,
         "use_pixhawk_heading": false,
         "auto_calibrate": false,
@@ -170,7 +170,7 @@
         "ramp_detect_delta": 0.12,
         "level_tolerance": 0.07,
         "post_ramp_drive_ms": 2500,
-        "post_ramp_drive_distance_m": 2,
+        "post_ramp_drive_distance_m": 1,
         "pre_search_drive_m": 0,
         "steer_gain": 1.2,
         "steer_invert": true,
